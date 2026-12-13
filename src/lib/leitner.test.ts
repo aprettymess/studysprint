@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { moveCard, nextCard, sortForStudy } from "./leitner";
+import { countByBox, moveCard, nextCard, sortForStudy } from "./leitner";
 
 function card(id: string, box: number, created_at: string) {
   return { id, box, created_at };
@@ -64,5 +64,16 @@ describe("nextCard / sortForStudy", () => {
     const cards = [card("a", 3, "2026-01-01T00:00:00Z"), card("b", 1, "2026-01-02T00:00:00Z")];
     sortForStudy(cards);
     expect(cards.map((c) => c.id)).toEqual(["a", "b"]);
+  });
+});
+
+describe("countByBox", () => {
+  it("counts cards in each of the 5 boxes, including empty boxes", () => {
+    const cards = [{ box: 1 }, { box: 1 }, { box: 3 }, { box: 5 }];
+    expect(countByBox(cards)).toEqual([2, 0, 1, 0, 1]);
+  });
+
+  it("returns five zeros for an empty deck", () => {
+    expect(countByBox([])).toEqual([0, 0, 0, 0, 0]);
   });
 });
