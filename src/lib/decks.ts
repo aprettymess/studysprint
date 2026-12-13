@@ -1,4 +1,5 @@
 import "server-only";
+import { countByBox } from "./leitner";
 import { getSupabase } from "./supabase";
 
 // Data access for decks. Server-only; called from pages and server actions.
@@ -7,6 +8,7 @@ export type DeckSummary = {
   id: string;
   name: string;
   cardCount: number;
+  boxCounts: number[];
 };
 
 type DeckRow = {
@@ -25,6 +27,7 @@ export async function listDecks(): Promise<DeckSummary[]> {
     id: row.id,
     name: row.name,
     cardCount: row.cards?.length ?? 0,
+    boxCounts: countByBox(row.cards ?? []),
   }));
 }
 
