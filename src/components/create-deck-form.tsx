@@ -2,6 +2,8 @@
 
 import { useActionState } from "react";
 import { createDeck, type DeckFormState } from "@/app/actions";
+import { DECK_NAME_MAX } from "@/lib/validation";
+import { btnPrimary, errorText, field, label } from "./ui";
 
 const initialState: DeckFormState = {};
 
@@ -10,28 +12,32 @@ export function CreateDeckForm() {
 
   return (
     <form action={formAction} className="flex flex-col gap-2" noValidate>
-      <label htmlFor="deck-name" className="text-sm font-medium">
+      <label htmlFor="deck-name" className={label}>
         New deck
       </label>
-      <div className="flex gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row">
         <input
           // Remount after a successful save so the field clears.
           key={state.savedAt ?? "deck-name"}
           id="deck-name"
           name="name"
           defaultValue={state.name ?? ""}
-          placeholder="e.g. Biology: cells"
+          placeholder="e.g. Biology: the cell"
           aria-invalid={Boolean(state.error)}
-          aria-describedby={state.error ? "deck-name-error" : undefined}
-          className="flex-1 rounded border px-3 py-2"
+          aria-describedby={state.error ? "deck-name-error" : "deck-name-hint"}
+          className={field}
         />
-        <button type="submit" disabled={pending} className="rounded border px-4 py-2">
-          {pending ? "Saving…" : "Create"}
+        <button type="submit" disabled={pending} className={btnPrimary}>
+          {pending ? "Creating…" : "Create deck"}
         </button>
       </div>
-      {state.error && (
-        <p id="deck-name-error" role="alert" className="text-sm text-red-700">
+      {state.error ? (
+        <p id="deck-name-error" role="alert" className={errorText}>
           {state.error}
+        </p>
+      ) : (
+        <p id="deck-name-hint" className="text-xs text-muted">
+          Up to {DECK_NAME_MAX} characters.
         </p>
       )}
     </form>

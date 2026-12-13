@@ -23,3 +23,12 @@ export function sortForStudy<T extends StudyCard>(cards: readonly T[]): T[] {
 export function nextCard<T extends StudyCard>(cards: readonly T[]): T | null {
   return sortForStudy(cards)[0] ?? null;
 }
+
+// Counts per box as an array: index 0 = box 1 ... index 4 = box 5.
+export function countByBox(cards: readonly { box: number }[]): number[] {
+  const counts = Array.from({ length: MAX_BOX }, () => 0);
+  for (const { box } of cards) {
+    if (box >= MIN_BOX && box <= MAX_BOX) counts[box - 1] += 1;
+  }
+  return counts;
+}
