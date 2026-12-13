@@ -49,3 +49,9 @@ export function validateCard(input: CardInput): CardResult {
   if (frontError || backError) return { ok: false, errors };
   return { ok: true, value: { front, back } };
 }
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function isUuid(value: unknown): boolean {
+  return typeof value === "string" && UUID.test(value);
+}
