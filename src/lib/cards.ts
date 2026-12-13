@@ -1,5 +1,6 @@
 import "server-only";
 import { getSupabase } from "./supabase";
+import { isUuid } from "./validation";
 
 // Data access for a single deck and its cards. Server-only.
 
@@ -13,12 +14,6 @@ export type Card = {
 };
 
 export type Deck = { id: string; name: string };
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-export function isUuid(value: string): boolean {
-  return UUID.test(value);
-}
 
 export async function getDeck(id: string): Promise<Deck | null> {
   if (!isUuid(id)) return null;
@@ -48,5 +43,22 @@ export async function insertCard(
   const { error } = await getSupabase()
     .from("cards")
     .insert({ deck_id: deckId, front: card.front, back: card.back });
+  if (error) throw new Error(error.message);
+}
+
+export async function getCard(
+  id: string,
+): Promise<Pick<Card, "id" | "deck_id" | "box"> | null> {
+  const { data, error } = await getSupabase()
+    .from("cards")
+    .select("id, deck_id, box")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+export async function updateCardBox(id: string, box: number): Promise<void> {
+  const { error } = await getSupabase().from("cards").update({ box }).eq("id", id);
   if (error) throw new Error(error.message);
 }
