@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateDeckName } from "./validation";
+import { validateCard, validateDeckName } from "./validation";
 
 describe("validateDeckName", () => {
   it("rejects an empty name", () => {
@@ -42,5 +42,61 @@ describe("validateDeckName", () => {
       ok: false,
       error: "Deck name is required",
     });
+  });
+});
+
+describe("validateCard", () => {
+  it("rejects an empty front with 'Front is required'", () => {
+    const result = validateCard({ front: "", back: "Mitochondria" });
+    expect(result).toEqual({ ok: false, errors: { front: "Front is required" } });
+  });
+
+  it("rejects a whitespace-only front", () => {
+    const result = validateCard({ front: "   \n\t ", back: "Mitochondria" });
+    expect(result).toEqual({ ok: false, errors: { front: "Front is required" } });
+  });
+
+  it("rejects an empty back with 'Back is required'", () => {
+    const result = validateCard({ front: "Powerhouse of the cell?", back: "" });
+    expect(result).toEqual({ ok: false, errors: { back: "Back is required" } });
+  });
+
+  it("rejects a 201-character back", () => {
+    const result = validateCard({ front: "Q", back: "b".repeat(201) });
+    expect(result).toEqual({
+      ok: false,
+      errors: { back: "Back must be 200 characters or fewer" },
+    });
+  });
+
+  it("accepts a 200-character back without truncating it", () => {
+    const result = validateCard({ front: "Q", back: "b".repeat(200) });
+    expect(result).toEqual({ ok: true, value: { front: "Q", back: "b".repeat(200) } });
+  });
+
+  it("rejects a 201-character front", () => {
+    const result = validateCard({ front: "f".repeat(201), back: "A" });
+    expect(result).toEqual({
+      ok: false,
+      errors: { front: "Front must be 200 characters or fewer" },
+    });
+  });
+
+  it("returns both errors when both sides are empty", () => {
+    const result = validateCard({ front: "", back: " " });
+    expect(result).toEqual({
+      ok: false,
+      errors: { front: "Front is required", back: "Back is required" },
+    });
+  });
+
+  it("trims a valid card's front and back", () => {
+    const result = validateCard({ front: "  2 + 2?  ", back: " 4 " });
+    expect(result).toEqual({ ok: true, value: { front: "2 + 2?", back: "4" } });
+  });
+
+  it("treats missing values as empty", () => {
+    const result = validateCard({ front: null, back: undefined });
+    expect(result.ok).toBe(false);
   });
 });

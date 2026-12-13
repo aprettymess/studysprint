@@ -21,3 +21,31 @@ export function validateDeckName(input: unknown): DeckNameResult {
   }
   return { ok: true, value: name };
 }
+
+export const CARD_SIDE_MAX = 200;
+
+export type CardInput = { front: unknown; back: unknown };
+export type CardErrors = { front?: string; back?: string };
+export type CardResult =
+  | { ok: true; value: { front: string; back: string } }
+  | { ok: false; errors: CardErrors };
+
+function checkSide(value: string, label: "Front" | "Back"): string | undefined {
+  if (value.length === 0) return `${label} is required`;
+  if (value.length > CARD_SIDE_MAX) {
+    return `${label} must be ${CARD_SIDE_MAX} characters or fewer`;
+  }
+  return undefined;
+}
+
+export function validateCard(input: CardInput): CardResult {
+  const front = clean(input.front);
+  const back = clean(input.back);
+  const errors: CardErrors = {};
+  const frontError = checkSide(front, "Front");
+  const backError = checkSide(back, "Back");
+  if (frontError) errors.front = frontError;
+  if (backError) errors.back = backError;
+  if (frontError || backError) return { ok: false, errors };
+  return { ok: true, value: { front, back } };
+}
