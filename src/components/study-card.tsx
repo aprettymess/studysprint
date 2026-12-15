@@ -49,7 +49,9 @@ export function StudyCard({ card }: Props) {
           <span className={face} aria-hidden={flipped}>
             <span className="text-xs uppercase tracking-[0.2em] text-muted">Question</span>
             <span className="break-words font-serif text-2xl leading-snug sm:text-3xl">{card.front}</span>
-            <span className="text-xs text-muted">Tap to flip</span>
+            <span className="max-w-xs text-sm italic text-muted">
+              Feynman check: explain it in your own words first, then flip.
+            </span>
           </span>
           <span className={`${face} flip-back`} aria-hidden={!flipped}>
             <span className="text-xs uppercase tracking-[0.2em] text-accent">Answer</span>

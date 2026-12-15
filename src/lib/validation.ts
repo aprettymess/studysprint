@@ -1,6 +1,7 @@
 // Pure validation rules shared by server actions and tests.
 // Inputs are trimmed before checking; over-long input is rejected, never truncated.
 
+export const DECK_NAME_MIN = 3;
 export const DECK_NAME_MAX = 80;
 
 export type DeckNameResult =
@@ -15,6 +16,9 @@ export function validateDeckName(input: unknown): DeckNameResult {
   const name = clean(input);
   if (name.length === 0) {
     return { ok: false, error: "Deck name is required" };
+  }
+  if (name.length < DECK_NAME_MIN) {
+    return { ok: false, error: `Deck name must be at least ${DECK_NAME_MIN} characters` };
   }
   if (name.length > DECK_NAME_MAX) {
     return { ok: false, error: `Deck name must be ${DECK_NAME_MAX} characters or fewer` };

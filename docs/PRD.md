@@ -47,7 +47,7 @@ the cards they keep missing come back first and the ones they know drift to the 
 
 ### Study mode
 - `/decks/[id]/study` shows one card at a time, front first.
-- Before flipping, the card shows the Feynman prompt "Explain it in your own words first, then flip."
+- Before flipping, the card shows the Feynman prompt "Feynman check: explain it in your own words first, then flip."
 - Clicking/tapping the card (or pressing "Show answer") flips it to show the back.
 - "Got it" moves the card up one box (max 5) and shows the next card.
 - "Missed it" sends the card back to box 1 and shows the next card.
@@ -144,7 +144,7 @@ Claude's recommendation and my decision.
    Recommended: the oldest card first (deterministic and testable). **Decision: accepted.**
    Reasoning: this is spaced repetition, so cards you miss come back sooner and cards you know come back less often.
    I also want study mode to follow the **Feynman technique**: before flipping, the card prompts
-   "Explain it in your own words first, then flip." (copy only, no new data).
+   "Feynman check: explain it in your own words first, then flip." (copy only, no new data).
 
 8. **Q: What does study mode show for an empty deck?**
    Recommended: "Add a card to start studying" with a link back to the add-card form. **Decision: accepted.**

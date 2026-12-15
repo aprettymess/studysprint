@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { createDeck, type DeckFormState } from "@/app/actions";
-import { DECK_NAME_MAX } from "@/lib/validation";
+import { DECK_NAME_MAX, DECK_NAME_MIN } from "@/lib/validation";
 import { btnPrimary, errorText, field, label } from "./ui";
 
 const initialState: DeckFormState = {};
@@ -37,7 +37,7 @@ export function CreateDeckForm() {
         </p>
       ) : (
         <p id="deck-name-hint" className="text-xs text-muted">
-          Up to {DECK_NAME_MAX} characters.
+          {DECK_NAME_MIN}–{DECK_NAME_MAX} characters.
         </p>
       )}
     </form>

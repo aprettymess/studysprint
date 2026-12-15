@@ -5,7 +5,7 @@ The changes decided in the grilling session (PRD §8), each as a full vertical s
 - Deck names must be 3–80 characters (validation, form hint and SQL check).
 - Delete a deck from the deck list, behind an "Are you sure?" step (button, server action, cascade delete in the database).
 - Card fields stop at 200 characters, with a live counter that says "Character limit reached" (no silent cutting).
-- Study mode shows the Feynman prompt "Explain it in your own words first, then flip."
+- Study mode shows the Feynman prompt "Feynman check: explain it in your own words first, then flip."
 
 ## Acceptance criteria
 - [ ] "ab" as a deck name shows "Deck name must be at least 3 characters"; "abc" is accepted.

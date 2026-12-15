@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddCardForm } from "@/components/add-card-form";
 import { BoxCounts } from "@/components/box-counts";
+import { DeleteDeckButton } from "@/components/delete-deck-button";
 import { DbNotConfigured, LoadError } from "@/components/db-not-configured";
 import { btnPrimary } from "@/components/ui";
 import { getDeck, listCards, type Card, type Deck } from "@/lib/cards";
@@ -98,6 +99,10 @@ export default async function DeckPage({ params }: PageProps<"/decks/[id]">) {
       <section className="mt-10">
         <h2 className="mb-3 text-xs font-medium uppercase tracking-[0.18em] text-muted">Cards</h2>
         <CardList cards={cards} />
+      </section>
+
+      <section className="mt-12 border-t border-line pt-6">
+        <DeleteDeckButton deckId={deck.id} cardCount={cards.length} />
       </section>
     </Shell>
   );
