@@ -26,9 +26,11 @@ the cards they keep missing come back first and the ones they know drift to the 
 ## 3. Acceptance criteria (testable)
 
 ### Decks
-- Creating a deck with a valid name (1–80 characters after trimming) saves it and it appears in the deck list on `/`.
+- Creating a deck with a valid name (3–80 characters after trimming) saves it and it appears in the deck list on `/`.
 - Creating a deck with an empty or whitespace-only name shows "Deck name is required" and saves nothing.
+- Creating a deck with a name shorter than 3 characters shows "Deck name must be at least 3 characters" and saves nothing.
 - Creating a deck with a name longer than 80 characters shows "Deck name must be 80 characters or fewer" and saves nothing.
+- Deleting a deck asks "Are you sure?" first; confirming deletes the deck and all its cards, cancelling changes nothing.
 - Each deck in the list shows its name and its card count (e.g. "3 cards", "1 card", "0 cards").
 
 ### Cards
@@ -38,12 +40,14 @@ the cards they keep missing come back first and the ones they know drift to the 
 - Front longer than 200 characters shows "Front must be 200 characters or fewer".
 - Back longer than 200 characters shows "Back must be 200 characters or fewer".
 - A front or back of exactly 200 characters is accepted.
+- The text fields stop at 200 characters and show a live counter; at 200 they show "Character limit reached".
 - Errors are shown inline next to the field; the typed values are kept so the student can fix them.
 - A valid card is saved in box 1 and appears in the deck's card list.
 - Validation runs on the server; the database also enforces the same limits.
 
 ### Study mode
 - `/decks/[id]/study` shows one card at a time, front first.
+- Before flipping, the card shows the Feynman prompt "Explain it in your own words first, then flip."
 - Clicking/tapping the card (or pressing "Show answer") flips it to show the back.
 - "Got it" moves the card up one box (max 5) and shows the next card.
 - "Missed it" sends the card back to box 1 and shows the next card.
@@ -57,7 +61,7 @@ the cards they keep missing come back first and the ones they know drift to the 
 ## 4. Out of scope (MVP)
 
 - Login, accounts, sharing decks between users.
-- Editing or renaming decks; deleting decks (stretch goal only).
+- Editing or renaming decks.
 - Editing cards.
 - Images, rich text, Markdown, import/export (CSV, Anki).
 - Stats pages, charts, streaks, reminders, notifications.
@@ -70,7 +74,7 @@ the cards they keep missing come back first and the ones they know drift to the 
 | column | type | rules |
 |---|---|---|
 | id | uuid | primary key, `gen_random_uuid()` |
-| name | text | not null, 1–80 characters |
+| name | text | not null, 3–80 characters |
 | created_at | timestamptz | default `now()` |
 
 **cards**
@@ -108,33 +112,39 @@ Server actions are thin wrappers: validate → call the database → revalidate.
 
 ## 8. Decisions log (from /grill-me)
 
-1. **Q: Does a whitespace-only front count as empty?**
-   Recommended: yes, trim before checking. **Decision: accepted.** "   " shows "Front is required". Saved values are trimmed.
+Grilling session run by Muhammad Ramish Saeed on 15 Dec 2026. Each question shows
+Claude's recommendation and my decision.
 
-2. **Q: What happens if a card's front or back is longer than 200 characters?**
-   Recommended (Claude): auto-trim the input to 200 characters silently so the save always succeeds.
-   **Decision: REJECTED.** Show an explicit error instead ("Front/Back must be 200 characters or fewer").
-   Reason: silently truncating a student's answer corrupts the card and hides the problem; the student
-   would later study a cut-off answer without knowing why. This also matches the CLAUDE.md rule that
-   input is validated on the server, not quietly changed.
+1. **Q: What is a deck?**
+   Recommended: a name only, 1–80 characters. **Decision: name only, but 3–80 characters.**
+   A one- or two-letter deck name ("a", "xy") is almost always a typo, and a minimum length keeps the deck list readable.
+   Changes: the "Deck name must be at least 3 characters" error, plus the SQL check `between 3 and 80`.
 
-3. **Q: Should delete deck be in the MVP?**
-   Recommended: yes. **Decision: no — stretch goal only** (scope cut to keep ticket 1 small; cascade delete is already in the schema so it is easy to add later).
+2. **Q: Does input made only of spaces count as empty?**
+   Recommended: yes, trim before checking and before saving. **Decision: accepted.**
 
-4. **Q: What is a study session?**
-   Recommended: loop through the cards sorted by box until the user exits. **Decision: accepted.** No session length, no "done" screen; after each answer the next lowest-box card is shown.
+3. **Q: What happens if a card's front or back is longer than 200 characters?**
+   Recommended: quietly cut it to 200 characters and save it, with no error.
+   **Decision: REJECTED (my disagreement).** The text stops at 200 characters, and the student is *told* the limit has been reached
+   (a live counter such as "200/200 · Character limit reached"). If more than 200 characters still reach the server, it
+   rejects them with "Front/Back must be 200 characters or fewer" and never cuts them silently.
+   Why: silently cutting a student's answer corrupts the card, and the student never finds out.
 
-5. **Q: How is the answer revealed?**
-   Recommended: the card flips to reveal the answer (click/tap, or a "Show answer" button for keyboard users). **Decision: accepted.**
+4. **Q: Should deleting a deck be in the MVP?**
+   Recommended: yes, with an "Are you sure?" step. **Decision: accepted, with confirmation.**
+   Deleting a deck also deletes its cards (`on delete cascade`).
 
-6. **Q: How does the student grade themselves?**
-   Recommended: two buttons, "Got it" and "Missed it", shown only after the card is flipped. **Decision: accepted.**
+5. **Q: When does a study session end?**
+   Recommended: never on its own; keep showing the next lowest-box card until "Back to deck". **Decision: accepted.**
 
-7. **Q: What does study mode show for an empty deck?**
-   Recommended: the message "Add a card to start studying" with a link back to the deck. **Decision: accepted.**
+6. **Q: How is the answer revealed?**
+   Recommended: tap the card to flip it; "Got it" / "Missed it" appear only after the flip. **Decision: accepted.**
 
-8. **Q: Do cards get due dates (classic spaced repetition)?**
-   Recommended: no due dates in the MVP; order by box only. **Decision: accepted.** Spaced-by-date scheduling is out of scope.
+7. **Q: Order within the same box?**
+   Recommended: the oldest card first (deterministic and testable). **Decision: accepted.**
+   Reasoning: this is spaced repetition, so cards you miss come back sooner and cards you know come back less often.
+   I also want study mode to follow the **Feynman technique**: before flipping, the card prompts
+   "Explain it in your own words first, then flip." (copy only, no new data).
 
-9. **Q: Deck name limits?**
-   Recommended: required, 1–80 characters after trimming, matching the database check. **Decision: accepted.**
+8. **Q: What does study mode show for an empty deck?**
+   Recommended: "Add a card to start studying" with a link back to the add-card form. **Decision: accepted.**

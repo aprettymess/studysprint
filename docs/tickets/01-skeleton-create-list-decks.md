@@ -14,7 +14,7 @@
 ```sql
 create table decks (
   id uuid primary key default gen_random_uuid(),
-  name text not null check (char_length(name) between 1 and 80),
+  name text not null check (char_length(name) between 3 and 80),
   created_at timestamptz default now()
 );
 create table cards (
