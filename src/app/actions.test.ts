@@ -20,13 +20,13 @@ describe("deleteDeck server action", () => {
   });
 
   it("deletes the deck for a valid id", async () => {
-    vi.mocked(deleteDeckById).mockResolvedValue(undefined);
+    vi.mocked(deleteDeckById).mockResolvedValueOnce(undefined);
     expect(await deleteDeck(DECK_ID)).toEqual({ ok: true });
     expect(deleteDeckById).toHaveBeenCalledWith(DECK_ID);
   });
 
   it("shows 'Database not configured' when the keys are missing", async () => {
-    vi.mocked(deleteDeckById).mockRejectedValue(new MissingConfigError());
+    vi.mocked(deleteDeckById).mockRejectedValueOnce(new MissingConfigError());
     expect(await deleteDeck(DECK_ID)).toEqual({ error: "Database not configured" });
   });
 });

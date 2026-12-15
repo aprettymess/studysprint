@@ -35,3 +35,9 @@ export async function insertDeck(name: string): Promise<void> {
   const { error } = await getSupabase().from("decks").insert({ name });
   if (error) throw new Error(error.message);
 }
+
+// Cards are removed by the database (`on delete cascade`).
+export async function deleteDeckById(id: string): Promise<void> {
+  const { error } = await getSupabase().from("decks").delete().eq("id", id);
+  if (error) throw new Error(error.message);
+}

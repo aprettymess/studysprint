@@ -1,9 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { insertDeck } from "@/lib/decks";
+import { deleteDeckById, insertDeck } from "@/lib/decks";
 import { MissingConfigError } from "@/lib/supabase";
-import { validateDeckName } from "@/lib/validation";
+import { isUuid, validateDeckName } from "@/lib/validation";
 
 // Thin server action: validate on the server, save, refresh the list.
 
@@ -29,4 +29,23 @@ export async function createDeck(
   }
   revalidatePath("/");
   return { savedAt: Date.now() };
+}
+
+export type DeleteResult = { ok: true } | { error: string };
+
+// Called only after the user confirms "Are you sure?" in the UI.
+export async function deleteDeck(deckId: string): Promise<DeleteResult> {
+  if (!isUuid(deckId)) return { error: "Unknown deck" };
+  try {
+    await deleteDeckById(deckId);
+  } catch (err) {
+    return {
+      error:
+        err instanceof MissingConfigError
+          ? "Database not configured"
+          : "Could not delete the deck. Please try again.",
+    };
+  }
+  revalidatePath("/");
+  return { ok: true };
 }
