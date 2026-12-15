@@ -16,6 +16,24 @@ describe("validateDeckName", () => {
     });
   });
 
+  it("rejects a 2-character name with 'Deck name must be at least 3 characters'", () => {
+    expect(validateDeckName("ab")).toEqual({
+      ok: false,
+      error: "Deck name must be at least 3 characters",
+    });
+  });
+
+  it("accepts a 3-character name", () => {
+    expect(validateDeckName("abc")).toEqual({ ok: true, value: "abc" });
+  });
+
+  it("checks the minimum after trimming spaces", () => {
+    expect(validateDeckName("  ab  ")).toEqual({
+      ok: false,
+      error: "Deck name must be at least 3 characters",
+    });
+  });
+
   it("rejects a name longer than 80 characters", () => {
     expect(validateDeckName("a".repeat(81))).toEqual({
       ok: false,
